@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:unify/core/services/api_service.dart';
-import 'package:unify/core/services/google_auth_service.dart';
 
 import '../widgets/auth_button.dart';
 import '../widgets/auth_textfield.dart';
-import '../widgets/social_login_button.dart';
+import '../widgets/google_auth_button.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -22,7 +21,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final confirmPasswordController = TextEditingController();
 
   final ApiService apiService = ApiService();
-  final GoogleAuthService googleAuthService = GoogleAuthService();
 
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
@@ -141,54 +139,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  Future<void> registerWithGoogle() async {
-    if (isLoading) return;
-
-    try {
-      setState(() {
-        isLoading = true;
-      });
-
-      final response = await googleAuthService.signIn();
-
-      if (!mounted) return;
-
-      final data = response.data;
-
-      if (data["token"] != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Google registration successful: ${data["user"]["email"]}',
-            ),
-          ),
-        );
-
-        context.go('/home');
-      } else {
-        throw Exception(
-          'Authentication token was not returned by the server',
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Google registration failed: $e',
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -285,8 +235,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     onPressed: () {
                       setState(() {
-                        obscureConfirmPassword =
-                            !obscureConfirmPassword;
+                        obscureConfirmPassword = !obscureConfirmPassword;
                       });
                     },
                   ),
@@ -300,9 +249,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               // Register button
               AuthButton(
-                title: isLoading
-                    ? "Creating Account..."
-                    : "Create Account",
+                title: isLoading ? "Creating Account..." : "Create Account",
                 onPressed: isLoading ? null : register,
               ),
 
@@ -334,12 +281,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 30),
 
               // Google
-              SocialLoginButton(
-                icon: Icons.g_mobiledata,
-                title: isLoading
-                    ? "Connecting..."
-                    : "Continue with Google",
-                onPressed: registerWithGoogle,
+              GoogleAuthButton(
+                isLoading: isLoading,
+                onLoadingChanged: (loading) {
+                  if (mounted) {
+                    setState(() => isLoading = loading);
+                  }
+                },
+                successPrefix: 'Google registration successful',
+                errorPrefix: 'Google registration failed',
               ),
 
               const SizedBox(height: 35),
