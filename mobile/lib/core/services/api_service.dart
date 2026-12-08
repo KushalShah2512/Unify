@@ -15,8 +15,8 @@ class ApiService {
     dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
+        connectTimeout: const Duration(seconds: 45),
+        receiveTimeout: const Duration(seconds: 45),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -41,6 +41,17 @@ class ApiService {
 
   Future<Response> healthCheck() async {
     return dio.get('/api/health');
+  }
+
+  /// Sends a non-blocking health request to wake a sleeping backend host.
+  static void warmUpServer() {
+    ApiService()
+        .dio
+        .get(
+          '/api/health',
+          options: Options(receiveTimeout: const Duration(seconds: 60)),
+        )
+        .then((_) {}, onError: (_) {});
   }
 
   Future<Response> login({

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/routes/route_names.dart';
+import '../../../../core/services/api_service.dart';
 import '../../../../core/services/storage_service.dart';
 import '../widgets/animated_logo.dart';
 
@@ -45,6 +46,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _controller.forward();
+    ApiService.warmUpServer();
 
     Future.delayed(AppConstants.splashDuration, () async {
       try {
